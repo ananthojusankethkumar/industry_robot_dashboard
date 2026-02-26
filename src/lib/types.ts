@@ -18,7 +18,6 @@ export interface ControlState {
 }
 
 export interface RobotState {
-  system_status: 'Online' | 'Offline';
   sensor_data: SensorData;
   vision_ai: VisionAI;
   control: ControlState;

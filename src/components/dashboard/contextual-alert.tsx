@@ -12,9 +12,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 interface ContextualAlertProps {
   robotState: RobotState;
+  systemStatus: 'Online' | 'Offline';
 }
 
-export function ContextualAlert({ robotState }: ContextualAlertProps) {
+export function ContextualAlert({ robotState, systemStatus }: ContextualAlertProps) {
   const [report, setReport] = useState<ContextualIncidentReportsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const prevIncidentSignature = useRef<string>();
@@ -22,9 +23,10 @@ export function ContextualAlert({ robotState }: ContextualAlertProps) {
   const { sensor_data, vision_ai } = robotState;
   
   const isIncident =
-    sensor_data.gas_alert || vision_ai.fire_detected || sensor_data.temperature > 50;
+    systemStatus === 'Online' && (sensor_data.gas_alert || vision_ai.fire_detected || sensor_data.temperature > 50);
 
   useEffect(() => {
+    // A stable signature of the incident state to avoid re-fetching on every data change.
     const incidentSignature = JSON.stringify({
       gas: sensor_data.gas_alert,
       fire: vision_ai.fire_detected,
@@ -41,14 +43,13 @@ export function ContextualAlert({ robotState }: ContextualAlertProps) {
             humidity: sensor_data.humidity,
             gasAlert: sensor_data.gas_alert,
             obstacleDistance: sensor_data.obstacle_distance,
-            alertImageUrl: '', // Placeholder, as we don't have a data URI.
+            alertImageUrl: vision_ai.alert_image_url || '',
             fireDetected: vision_ai.fire_detected,
             personDetected: vision_ai.person_detected,
           });
           setReport(result);
         } catch (error) {
           console.error('Failed to generate contextual report:', error);
-          // Optionally, set an error state to display in the UI
         } finally {
           setIsLoading(false);
         }

@@ -1,86 +1,84 @@
 {
   "entities": {
-    "RobotTelemetry": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "RobotTelemetry",
+    "RobotState": {
+      "title": "RobotState",
       "type": "object",
-      "description": "Represents real-time sensor and AI vision data collected by the robot.",
+      "description": "Represents the complete state of the autonomous robot, including sensor data, AI vision analysis, and control commands.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the RobotTelemetry entity."
+        "sensor_data": {
+          "type": "object",
+          "description": "Real-time sensor data from the robot's ESP32.",
+          "properties": {
+            "temperature": {
+              "type": "number",
+              "description": "Ambient temperature in Celsius."
+            },
+            "humidity": {
+              "type": "number",
+              "description": "Relative humidity as a percentage."
+            },
+            "gas_alert": {
+              "type": "boolean",
+              "description": "Indicates if a gas or smoke hazard is detected."
+            },
+            "obstacle_distance": {
+              "type": "number",
+              "description": "Distance to the nearest obstacle in centimeters."
+            }
+          },
+          "required": [
+            "temperature",
+            "humidity",
+            "gas_alert",
+            "obstacle_distance"
+          ]
         },
-        "timestamp": {
-          "type": "string",
-          "description": "The date and time when the telemetry data was recorded.",
-          "format": "date-time"
+        "vision_ai": {
+          "type": "object",
+          "description": "Data from the robot's Raspberry Pi vision system.",
+          "properties": {
+            "fire_detected": {
+              "type": "boolean",
+              "description": "Indicates if fire is detected."
+            },
+            "person_detected": {
+              "type": "boolean",
+              "description": "Indicates if a person is detected."
+            },
+            "alert_image_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "URL to an image captured during an alert."
+            }
+          },
+          "required": [
+            "fire_detected",
+            "person_detected"
+          ]
         },
-        "temperature": {
-          "type": "number",
-          "description": "Ambient temperature detected by the robot's sensor in Celsius."
-        },
-        "humidity": {
-          "type": "number",
-          "description": "Relative humidity detected by the robot's sensor as a percentage."
-        },
-        "gasAlert": {
-          "type": "boolean",
-          "description": "Indicates if a gas or smoke hazard has been detected by the robot's sensor."
-        },
-        "obstacleDistance": {
-          "type": "number",
-          "description": "Distance to the nearest obstacle detected by the robot's proximity sensor in centimeters."
-        },
-        "fireDetected": {
-          "type": "boolean",
-          "description": "Indicates if fire has been detected by the robot's AI vision system."
-        },
-        "personDetected": {
-          "type": "boolean",
-          "description": "Indicates if a person has been detected and tracked by the robot's AI vision system."
-        },
-        "alertImageUrl": {
-          "type": "string",
-          "description": "URL to an image captured by the robot's camera when an alert or event is detected.",
-          "format": "uri"
+        "control": {
+          "type": "object",
+          "description": "Manages the operational mode of the robot, controlled by the dashboard.",
+          "properties": {
+            "robot_mode": {
+              "type": "string",
+              "description": "The current operational mode of the robot.",
+              "enum": [
+                "patrol",
+                "follow",
+                "stop"
+              ]
+            }
+          },
+          "required": [
+            "robot_mode"
+          ]
         }
       },
       "required": [
-        "id",
-        "timestamp",
-        "temperature",
-        "humidity",
-        "gasAlert",
-        "obstacleDistance",
-        "fireDetected",
-        "personDetected",
-        "alertImageUrl"
-      ]
-    },
-    "RobotControl": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "RobotControl",
-      "type": "object",
-      "description": "Manages the operational mode and commands for the autonomous robot.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the RobotControl entity."
-        },
-        "robotMode": {
-          "type": "string",
-          "description": "The current operational mode of the robot. (Allowed values: 'patrol', 'follow', 'stop')."
-        },
-        "lastUpdated": {
-          "type": "string",
-          "description": "The date and time when the robot's control mode was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "robotMode",
-        "lastUpdated"
+        "sensor_data",
+        "vision_ai",
+        "control"
       ]
     }
   },
@@ -93,26 +91,16 @@
   "firestore": {
     "structure": [
       {
-        "path": "/robot_telemetry/main",
+        "path": "/robot/main",
         "definition": {
-          "entityName": "RobotTelemetry",
+          "entityName": "RobotState",
           "schema": {
-            "$ref": "#/backend/entities/RobotTelemetry"
+            "$ref": "#/backend/entities/RobotState"
           },
-          "description": "A single document ('main') holding the latest real-time sensor and AI vision data for the autonomous robot. This document is primarily written by the robot's ESP32 and Raspberry Pi devices and read by the Industrial Sentinel Dashboard. The 'id' field within the document should be set to 'main'."
-        }
-      },
-      {
-        "path": "/robot_control/main",
-        "definition": {
-          "entityName": "RobotControl",
-          "schema": {
-            "$ref": "#/backend/entities/RobotControl"
-          },
-          "description": "A single document ('main') managing the current operational mode and commands for the autonomous robot. This document is primarily written by the Industrial Sentinel Dashboard and read by the robot's control system. The 'id' field within the document should be set to 'main'."
+          "description": "A single document ('main') holding the complete real-time state of the autonomous robot. This document is written to by the robot's ESP32 and Raspberry Pi for telemetry and vision data, and by the dashboard for control commands."
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to host real-time telemetry and control data for a single autonomous robot, as implied by the 'Industrial Sentinel Dashboard' and the single-object JSON input. Due to the strict constraint of only referencing the provided 'RobotTelemetry' and 'RobotControl' entities in the `firestorePaths`, separate collections for user roles (DBAC) like `/operators/{uid}` or `/robot_devices/{uid}` cannot be explicitly defined in the `firestorePaths` output.\n\nHowever, in a real-world scenario adhering to the Core Design Principles, these authorization marker collections would exist as top-level collections. Security rules would then utilize `exists(/operators/$(request.auth.uid))` or `exists(/robot_devices/$(request.auth.uid))` to enforce access. This approach for DBAC (Database Access Control) relies solely on `request.auth.uid` and stored roles.\n\nThis design prioritizes **Authorization Independence (CRITICAL)** by ensuring that each data document (`/robot_telemetry/main` and `/robot_control/main`) is self-sufficient for authorization checks, without requiring `get()` calls to parent data documents within the same hierarchy. The reliance on top-level role documents (conceptually) is considered an acceptable interpretation of 'avoid hierarchical authorization dependencies' as it does not break atomic operations on the core data documents themselves.\n\n**Structural Segregation** is achieved by separating 'robot_telemetry' (device-written, dashboard-read) and 'robot_control' (dashboard-written, device-read) into distinct root collections. This ensures a homogeneous security posture within each collection. **QAPs** (Queries as Permissions) are inherently supported for these singleton documents, as access is binary: either a user/device can read/write the 'main' document or not, without complex filtering requirements for lists.\n\nFor `RobotTelemetry` and `RobotControl` entities, the `id` field within the document will explicitly store 'main' to clearly identify the single, live instance of each data type, ensuring **Data Clarity and Predictability**."
+    "reasoning": "The Firestore structure is designed to host the complete real-time state for a single autonomous robot in a single document. This simplifies data access and ensures consistency. The single document model is appropriate for this application where there is one primary entity (the robot) being monitored and controlled. The document is updated by different components (ESP32, Raspberry Pi, dashboard app), and read by all of them to stay in sync."
   }
 }

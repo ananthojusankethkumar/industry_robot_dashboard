@@ -8,34 +8,22 @@
  * telemetry or control systems.
  *
  * Data Structure:
- * The data is organized into two distinct top-level collections, each designed to
- * hold a single, canonical document named 'main'.
- * - /robot_telemetry/main: Stores real-time sensor and AI vision data. This
- *   document is primarily written to by the robot's hardware.
- * - /robot_control/main: Manages the robot's operational state. This document is
- *   primarily written to by the control dashboard.
+ * The data is organized into a single top-level collection 'robot', designed to
+ * hold a single, canonical document named 'main' which represents the entire
+ * state of the robot.
+ * - /robot/main: Stores the complete real-time state of the robot, including
+ *   sensor data, vision analysis, and control commands.
  *
  * Key Security Decisions:
  * - Authenticated Access Only: All read and write operations across the entire
  *   database require the user or device to be signed in.
- * - Singleton Document Enforcement: The rules strictly enforce that both the
- *   `robot_telemetry` and `robot_control` collections can only contain one
- *   document with the ID 'main'. This prevents data fragmentation and ensures a
- *   single source of truth for robot status and control.
+ * - Singleton Document Enforcement: The rules strictly enforce that the
+ *   `robot` collection can only contain one document with the ID 'main'.
+ *   This prevents data fragmentation and ensures a single source of truth.
  * - No Deletion: To ensure system stability and maintain a persistent state, the
- *   core 'main' documents cannot be deleted through the client SDKs.
- * - No Listing: Listing documents is disabled on all collections as it is
+ *   core 'main' document cannot be deleted through the client SDKs.
+ * - No Listing: Listing documents is disabled on the collection as it is
  *   unnecessary for a singleton document model and improves security and performance.
- *
- * Denormalization for Authorization:
- * This simple data model does not require denormalization for authorization checks,
- * as access is granted based on authentication status rather than on a per-user
- * or per-document basis.
- *
- * Structural Segregation:
- * The clear separation of telemetry data (`robot_telemetry`) from command data
- * (`robot_control`) into different top-level collections allows for distinct
- * access patterns and logical separation of concerns, which is a security best practice.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -52,43 +40,24 @@ service cloud.firestore {
 
     /**
      * @description
-     *   Manages real-time sensor and AI vision data from the robot.
-     *   Only authenticated entities (the robot hardware) can write to this document.
-     *   Only authenticated entities (the dashboard) can read this document.
-     *   The collection is restricted to a single document named 'main'.
-     * @path /robot_telemetry/main
-     * @allow (get) An authenticated dashboard app requests the document '/robot_telemetry/main'.
-     * @allow (update) An authenticated Raspberry Pi sends new 'fireDetected' data to '/robot_telemetry/main'.
-     * @deny (create) An anonymous user attempts to create a document at '/robot_telemetry/rogue_doc'.
-     * @deny (delete) Any authenticated user attempts to delete '/robot_telemetry/main'.
-     * @principle Enforces a singleton document pattern and requires authentication for all access, protecting sensitive telemetry data.
+     *   Manages the complete real-time state of the robot in a single document.
+     *   - The ESP32 updates the `sensor_data` field.
+     *   - The Raspberry Pi updates the `vision_ai` field.
+     *   - The Dashboard App updates the `control` field.
+     *   All authenticated entities can read the entire document to stay in sync.
+     *   Writes are handled via `update` to allow partial modification of the state
+     *   by different components.
+     * @path /robot/main
+     * @allow (get) An authenticated device or app requests the document '/robot/main'.
+     * @allow (update) The dashboard updates `control.robot_mode` in '/robot/main'.
+     * @deny (create) An anonymous user attempts to create a document at '/robot/rogue_doc'.
+     * @deny (delete) Any authenticated user attempts to delete '/robot/main'.
+     * @principle Enforces a singleton document pattern and requires authentication for all access, protecting the robot's state.
      */
-    match /robot_telemetry/{docId} {
+    match /robot/{docId} {
       allow get: if isSignedIn() && docId == 'main';
       allow list: if false;
-      allow create: if isSignedIn() && docId == 'main' && request.resource.data.id == 'main';
-      allow update: if isSignedIn() && docId == 'main' && resource != null && request.resource.data.id == resource.data.id;
-      allow delete: if false;
-    }
-
-    /**
-     * @description
-     *   Manages the operational mode and commands for the robot.
-     *   Only authenticated entities (the dashboard) can write to this document.
-     *   Only authenticated entities (the robot hardware) can read this document.
-     *   The collection is restricted to a single document named 'main'.
-     * @path /robot_control/main
-     * @allow (get) The authenticated robot hardware reads '/robot_control/main' to check its mode.
-     * @allow (update) An authenticated dashboard user changes the 'robotMode' in '/robot_control/main'.
-     * @deny (list) An authenticated user attempts to list the '/robot_control' collection.
-     * @deny (create) An authenticated user attempts to create a document with an ID other than 'main'.
-     * @principle Protects robot control commands by requiring authentication and enforcing a singleton document structure for clarity and predictability.
-     */
-    match /robot_control/{docId} {
-      allow get: if isSignedIn() && docId == 'main';
-      allow list: if false;
-      allow create: if isSignedIn() && docId == 'main' && request.resource.data.id == 'main';
-      allow update: if isSignedIn() && docId == 'main' && resource != null && request.resource.data.id == resource.data.id;
+      allow create, update: if isSignedIn() && docId == 'main';
       allow delete: if false;
     }
   }
