@@ -5,7 +5,7 @@ export function Header({ status }: { status: RobotState['system_status'] }) {
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:px-6 lg:px-8">
       <h1 className="font-headline text-xl font-bold tracking-tighter text-foreground sm:text-2xl">
-        Industrial Sentinel
+        Orbit
       </h1>
       <div className="flex items-center gap-2">
         <div className="relative flex h-3 w-3">

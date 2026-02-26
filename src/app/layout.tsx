@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Industrial Sentinel',
+  title: 'Orbit',
   description: 'A smart industrial safety dashboard for an IoT robotics project.',
 };
 
