@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "RobotTelemetry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RobotTelemetry",
+      "type": "object",
+      "description": "Represents real-time sensor and AI vision data collected by the robot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RobotTelemetry entity."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time when the telemetry data was recorded.",
+          "format": "date-time"
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Ambient temperature detected by the robot's sensor in Celsius."
+        },
+        "humidity": {
+          "type": "number",
+          "description": "Relative humidity detected by the robot's sensor as a percentage."
+        },
+        "gasAlert": {
+          "type": "boolean",
+          "description": "Indicates if a gas or smoke hazard has been detected by the robot's sensor."
+        },
+        "obstacleDistance": {
+          "type": "number",
+          "description": "Distance to the nearest obstacle detected by the robot's proximity sensor in centimeters."
+        },
+        "fireDetected": {
+          "type": "boolean",
+          "description": "Indicates if fire has been detected by the robot's AI vision system."
+        },
+        "personDetected": {
+          "type": "boolean",
+          "description": "Indicates if a person has been detected and tracked by the robot's AI vision system."
+        },
+        "alertImageUrl": {
+          "type": "string",
+          "description": "URL to an image captured by the robot's camera when an alert or event is detected.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "timestamp",
+        "temperature",
+        "humidity",
+        "gasAlert",
+        "obstacleDistance",
+        "fireDetected",
+        "personDetected",
+        "alertImageUrl"
+      ]
+    },
+    "RobotControl": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RobotControl",
+      "type": "object",
+      "description": "Manages the operational mode and commands for the autonomous robot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RobotControl entity."
+        },
+        "robotMode": {
+          "type": "string",
+          "description": "The current operational mode of the robot. (Allowed values: 'patrol', 'follow', 'stop')."
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "The date and time when the robot's control mode was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "robotMode",
+        "lastUpdated"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/robot_telemetry/main",
+        "definition": {
+          "entityName": "RobotTelemetry",
+          "schema": {
+            "$ref": "#/backend/entities/RobotTelemetry"
+          },
+          "description": "A single document ('main') holding the latest real-time sensor and AI vision data for the autonomous robot. This document is primarily written by the robot's ESP32 and Raspberry Pi devices and read by the Industrial Sentinel Dashboard. The 'id' field within the document should be set to 'main'."
+        }
+      },
+      {
+        "path": "/robot_control/main",
+        "definition": {
+          "entityName": "RobotControl",
+          "schema": {
+            "$ref": "#/backend/entities/RobotControl"
+          },
+          "description": "A single document ('main') managing the current operational mode and commands for the autonomous robot. This document is primarily written by the Industrial Sentinel Dashboard and read by the robot's control system. The 'id' field within the document should be set to 'main'."
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to host real-time telemetry and control data for a single autonomous robot, as implied by the 'Industrial Sentinel Dashboard' and the single-object JSON input. Due to the strict constraint of only referencing the provided 'RobotTelemetry' and 'RobotControl' entities in the `firestorePaths`, separate collections for user roles (DBAC) like `/operators/{uid}` or `/robot_devices/{uid}` cannot be explicitly defined in the `firestorePaths` output.\n\nHowever, in a real-world scenario adhering to the Core Design Principles, these authorization marker collections would exist as top-level collections. Security rules would then utilize `exists(/operators/$(request.auth.uid))` or `exists(/robot_devices/$(request.auth.uid))` to enforce access. This approach for DBAC (Database Access Control) relies solely on `request.auth.uid` and stored roles.\n\nThis design prioritizes **Authorization Independence (CRITICAL)** by ensuring that each data document (`/robot_telemetry/main` and `/robot_control/main`) is self-sufficient for authorization checks, without requiring `get()` calls to parent data documents within the same hierarchy. The reliance on top-level role documents (conceptually) is considered an acceptable interpretation of 'avoid hierarchical authorization dependencies' as it does not break atomic operations on the core data documents themselves.\n\n**Structural Segregation** is achieved by separating 'robot_telemetry' (device-written, dashboard-read) and 'robot_control' (dashboard-written, device-read) into distinct root collections. This ensures a homogeneous security posture within each collection. **QAPs** (Queries as Permissions) are inherently supported for these singleton documents, as access is binary: either a user/device can read/write the 'main' document or not, without complex filtering requirements for lists.\n\nFor `RobotTelemetry` and `RobotControl` entities, the `id` field within the document will explicitly store 'main' to clearly identify the single, live instance of each data type, ensuring **Data Clarity and Predictability**."
+  }
+}
