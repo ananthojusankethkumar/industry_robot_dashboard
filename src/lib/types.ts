@@ -1,0 +1,25 @@
+export interface SensorData {
+  temperature: number;
+  humidity: number;
+  gas_alert: boolean;
+  obstacle_distance: number;
+}
+
+export interface VisionAI {
+  alert_image_url: string;
+  fire_detected: boolean;
+  person_detected: boolean;
+}
+
+export type RobotMode = 'patrol' | 'follow' | 'stop';
+
+export interface ControlState {
+  robot_mode: RobotMode;
+}
+
+export interface RobotState {
+  system_status: 'Online' | 'Offline';
+  sensor_data: SensorData;
+  vision_ai: VisionAI;
+  control: ControlState;
+}
