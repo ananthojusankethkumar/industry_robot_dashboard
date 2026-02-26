@@ -26,7 +26,7 @@ export function CommandCenter({ mode, onModeChange, isOnline }: CommandCenterPro
           disabled={!isOnline}
         >
           <Bot className="mr-2 h-5 w-5" />
-          [ Patrol Mode ]
+          Patrol Mode
         </Button>
         <Button
           variant={mode === 'follow' ? 'default' : 'outline'}
@@ -35,7 +35,7 @@ export function CommandCenter({ mode, onModeChange, isOnline }: CommandCenterPro
           disabled={!isOnline}
         >
           <Footprints className="mr-2 h-5 w-5" />
-          [ Follow Me ]
+          Follow Me
         </Button>
         <Button
           variant="destructive"
@@ -44,7 +44,8 @@ export function CommandCenter({ mode, onModeChange, isOnline }: CommandCenterPro
           onClick={() => onModeChange('stop')}
           disabled={!isOnline}
         >
-          <ShieldAlert className="mr-2 h-5 w-5" />[ EMERGENCY STOP ]
+          <ShieldAlert className="mr-2 h-5 w-5" />
+          EMERGENCY STOP
         </Button>
       </CardContent>
     </Card>

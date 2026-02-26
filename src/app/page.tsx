@@ -10,9 +10,8 @@ import {
   ContextualAlert,
 } from '@/components/dashboard';
 
-const scenarios: Omit<RobotState, 'control'>[] = [
-  // Scenario 1: All Clear
-  {
+export default function DashboardPage() {
+  const [robotState, setRobotState] = useState<RobotState>({
     system_status: 'Online',
     sensor_data: {
       temperature: 32,
@@ -25,72 +24,6 @@ const scenarios: Omit<RobotState, 'control'>[] = [
       fire_detected: false,
       person_detected: false,
     },
-  },
-  // Scenario 2: High Temperature & Person Detected
-  {
-    system_status: 'Online',
-    sensor_data: {
-      temperature: 48,
-      humidity: 60,
-      gas_alert: false,
-      obstacle_distance: 120,
-    },
-    vision_ai: {
-      alert_image_url: '',
-      fire_detected: false,
-      person_detected: true,
-    },
-  },
-  // Scenario 3: Gas Hazard
-  {
-    system_status: 'Online',
-    sensor_data: {
-      temperature: 35,
-      humidity: 58,
-      gas_alert: true,
-      obstacle_distance: 300,
-    },
-    vision_ai: {
-      alert_image_url: '',
-      fire_detected: false,
-      person_detected: false,
-    },
-  },
-  // Scenario 4: Critical Fire Incident
-  {
-    system_status: 'Online',
-    sensor_data: {
-      temperature: 75,
-      humidity: 40,
-      gas_alert: true,
-      obstacle_distance: 50,
-    },
-    vision_ai: {
-      alert_image_url: '',
-      fire_detected: true,
-      person_detected: true,
-    },
-  },
-  // Scenario 5: System Offline
-  {
-    system_status: 'Offline',
-    sensor_data: {
-      temperature: 20,
-      humidity: 50,
-      gas_alert: false,
-      obstacle_distance: 0,
-    },
-    vision_ai: {
-      alert_image_url: '',
-      fire_detected: false,
-      person_detected: false,
-    },
-  },
-];
-
-export default function DashboardPage() {
-  const [robotState, setRobotState] = useState<RobotState>({
-    ...scenarios[0],
     control: { robot_mode: 'patrol' },
   });
   
@@ -99,23 +32,6 @@ export default function DashboardPage() {
   useEffect(() => {
     setIsMounted(true);
   }, []);
-
-  useEffect(() => {
-    if (!isMounted) return;
-    
-    let scenarioIndex = 0;
-    const intervalId = setInterval(() => {
-      scenarioIndex = (scenarioIndex + 1) % scenarios.length;
-      setRobotState(prevState => ({
-        ...scenarios[scenarioIndex],
-        control: {
-          robot_mode: scenarios[scenarioIndex].system_status === 'Offline' ? 'stop' : prevState.control.robot_mode,
-        },
-      }));
-    }, 8000); // Cycle through scenarios every 8 seconds
-
-    return () => clearInterval(intervalId);
-  }, [isMounted]);
 
   const handleModeChange = (mode: RobotState['control']['robot_mode']) => {
     setRobotState(prevState => ({
