@@ -59,17 +59,25 @@ export default function DashboardPage() {
     }
   };
 
-  if (isUserLoading || (user && isRobotStateLoading && !robotState)) {
+  if (isUserLoading || (user && isRobotStateLoading)) {
     return <FullPageSkeleton />;
   }
 
   const systemStatus = robotState ? 'Online' : 'Offline';
   
-  // Provide a default state to prevent rendering errors if the document doesn't exist yet.
-  const displayState: RobotState = robotState ?? {
+  // Define a complete default state to prevent rendering errors.
+  const defaultState: RobotState = {
     sensor_data: { temperature: 0, humidity: 0, gas_alert: false, obstacle_distance: 0 },
     vision_ai: { alert_image_url: '', fire_detected: false, person_detected: false },
     control: { robot_mode: 'stop' },
+  };
+
+  // Merge the live state with the default state to handle partial data.
+  // This ensures all properties are available for rendering.
+  const displayState: RobotState = {
+    sensor_data: { ...defaultState.sensor_data, ...robotState?.sensor_data },
+    vision_ai: { ...defaultState.vision_ai, ...robotState?.vision_ai },
+    control: { ...defaultState.control, ...robotState?.control },
   };
 
   return (
