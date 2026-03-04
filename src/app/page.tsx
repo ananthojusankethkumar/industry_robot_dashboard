@@ -59,7 +59,7 @@ export default function DashboardPage() {
     }
   };
 
-  if (isUserLoading || (user && isRobotStateLoading)) {
+  if (isUserLoading || (user && isRobotStateLoading) || !robotState) {
     return <FullPageSkeleton />;
   }
 
@@ -103,6 +103,16 @@ export default function DashboardPage() {
           </div>
         </div>
       </main>
+      <footer className="border-t bg-background/80 py-4 text-center text-sm text-muted-foreground">
+        <div className="mx-auto max-w-7xl">
+          <p>
+            <span className="font-semibold">Project by:</span> A.Sanketh Kumar, J.Laasya Priya, H.Manoj
+          </p>
+          <p className="mt-1">
+            <span className="font-semibold">Guided by:</span> P.Srinivas Sir
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
