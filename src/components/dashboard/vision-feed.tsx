@@ -8,6 +8,9 @@ import { ShieldAlert, User } from 'lucide-react';
 export function VisionFeed({ data }: { data: VisionAI }) {
   const placeholder = PlaceHolderImages.find(p => p.id === 'vision-feed-alert');
 
+  // Use the live image URL if available, otherwise use the placeholder.
+  const imageUrl = data.alert_image_url || placeholder?.imageUrl;
+
   return (
     <Card>
       <CardHeader>
@@ -15,13 +18,13 @@ export function VisionFeed({ data }: { data: VisionAI }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border-2 border-primary/20 bg-black">
-          {placeholder && (
+          {imageUrl && (
             <Image
-              src={placeholder.imageUrl}
+              src={imageUrl}
               alt="Robot camera feed"
               fill
               className="object-cover transition-all hover:scale-105"
-              data-ai-hint={placeholder.imageHint}
+              data-ai-hint={placeholder?.imageHint}
               priority
             />
           )}
