@@ -27,7 +27,7 @@ export function VisionFeed({ data }: { data: VisionAI }) {
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
           <div className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/50 px-3 py-1 text-xs text-white">
-            CAM_01 / LIVE
+            Inspection Camera (ESP32-CAM)
           </div>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

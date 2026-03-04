@@ -59,11 +59,12 @@ export default function DashboardPage() {
     }
   };
 
-  if (isUserLoading || (user && isRobotStateLoading) || !robotState) {
+  if (isUserLoading || (user && isRobotStateLoading)) {
     return <FullPageSkeleton />;
   }
 
   const systemStatus = robotState ? 'Online' : 'Offline';
+  const isOnline = systemStatus === 'Online';
   
   // Define a complete default state to prevent rendering errors.
   const defaultState: RobotState = {
@@ -74,11 +75,11 @@ export default function DashboardPage() {
 
   // Merge the live state with the default state to handle partial data.
   // This ensures all properties are available for rendering.
-  const displayState: RobotState = {
-    sensor_data: { ...defaultState.sensor_data, ...robotState?.sensor_data },
-    vision_ai: { ...defaultState.vision_ai, ...robotState?.vision_ai },
-    control: { ...defaultState.control, ...robotState?.control },
-  };
+  const displayState: RobotState = robotState ? {
+    sensor_data: { ...defaultState.sensor_data, ...robotState.sensor_data },
+    vision_ai: { ...defaultState.vision_ai, ...robotState.vision_ai },
+    control: { ...defaultState.control, ...robotState.control },
+  } : defaultState;
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -93,11 +94,11 @@ export default function DashboardPage() {
           </div>
           <div className="lg:col-span-2">
             <div className="space-y-6">
-              <TelemetryGrid data={displayState.sensor_data} />
+              <TelemetryGrid data={displayState.sensor_data} isOnline={isOnline} />
               <CommandCenter
                 mode={displayState.control.robot_mode}
                 onModeChange={handleModeChange}
-                isOnline={systemStatus === 'Online'}
+                isOnline={isOnline}
               />
             </div>
           </div>
