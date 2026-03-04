@@ -1,6 +1,4 @@
-import type { RobotState } from '@/lib/types';
-
-export function Header({ status }: { status: RobotState['system_status'] }) {
+export function Header({ status }: { status: 'Online' | 'Offline' }) {
   const isOnline = status === 'Online';
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:px-6 lg:px-8">
