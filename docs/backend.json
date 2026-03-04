@@ -89,18 +89,11 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/robot/main",
-        "definition": {
-          "entityName": "RobotState",
-          "schema": {
-            "$ref": "#/backend/entities/RobotState"
-          },
-          "description": "A single document ('main') holding the complete real-time state of the autonomous robot. This document is written to by the robot's ESP32 and Raspberry Pi for telemetry and vision data, and by the dashboard for control commands."
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to host the complete real-time state for a single autonomous robot in a single document. This simplifies data access and ensures consistency. The single document model is appropriate for this application where there is one primary entity (the robot) being monitored and controlled. The document is updated by different components (ESP32, Raspberry Pi, dashboard app), and read by all of them to stay in sync."
+    "/robot/main": {
+      "schema": {
+        "$ref": "#/backend/entities/RobotState"
+      },
+      "description": "A single document ('main') holding the complete real-time state of the autonomous robot. This document is written to by the robot's ESP32 and Raspberry Pi for telemetry and vision data, and by the dashboard for control commands."
+    }
   }
 }
