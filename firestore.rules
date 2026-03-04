@@ -8,17 +8,17 @@
  * telemetry or control systems.
  *
  * Data Structure:
- * The data is organized into a single top-level collection 'robot', designed to
+ * The data is organized into a single top-level collection 'robo', designed to
  * hold a single, canonical document named 'main' which represents the entire
  * state of the robot.
- * - /robot/main: Stores the complete real-time state of the robot, including
+ * - /robo/main: Stores the complete real-time state of the robot, including
  *   sensor data, vision analysis, and control commands.
  *
  * Key Security Decisions:
  * - Authenticated Access Only: All read and write operations across the entire
  *   database require the user or device to be signed in.
  * - Singleton Document Enforcement: The rules strictly enforce that the
- *   `robot` collection can only contain one document with the ID 'main'.
+ *   `robo` collection can only contain one document with the ID 'main'.
  *   This prevents data fragmentation and ensures a single source of truth.
  * - No Deletion: To ensure system stability and maintain a persistent state, the
  *   core 'main' document cannot be deleted through the client SDKs.
@@ -47,14 +47,14 @@ service cloud.firestore {
      *   All authenticated entities can read the entire document to stay in sync.
      *   Writes are handled via `update` to allow partial modification of the state
      *   by different components.
-     * @path /robot/main
-     * @allow (get) An authenticated device or app requests the document '/robot/main'.
-     * @allow (update) The dashboard updates `control.robot_mode` in '/robot/main'.
-     * @deny (create) An anonymous user attempts to create a document at '/robot/rogue_doc'.
-     * @deny (delete) Any authenticated user attempts to delete '/robot/main'.
+     * @path /robo/main
+     * @allow (get) An authenticated device or app requests the document '/robo/main'.
+     * @allow (update) The dashboard updates `control.robot_mode` in '/robo/main'.
+     * @deny (create) An anonymous user attempts to create a document at '/robo/rogue_doc'.
+     * @deny (delete) Any authenticated user attempts to delete '/robo/main'.
      * @principle Enforces a singleton document pattern and requires authentication for all access, protecting the robot's state.
      */
-    match /robot/{docId} {
+    match /robo/{docId} {
       allow get: if isSignedIn() && docId == 'main';
       allow list: if false;
       allow create, update: if isSignedIn() && docId == 'main';

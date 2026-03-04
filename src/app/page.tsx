@@ -46,7 +46,7 @@ export default function DashboardPage() {
   }, [isUserLoading, user, auth]);
 
   const robotDocRef = useMemoFirebase(
-    () => (firestore && user ? doc(firestore, 'robot', 'main') : null),
+    () => (firestore && user ? doc(firestore, 'robo', 'main') : null),
     [firestore, user]
   );
   

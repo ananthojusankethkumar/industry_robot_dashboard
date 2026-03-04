@@ -89,7 +89,7 @@
     ]
   },
   "firestore": {
-    "/robot/main": {
+    "/robo/main": {
       "schema": {
         "$ref": "#/backend/entities/RobotState"
       },
