@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import type { RobotState, RobotMode } from '@/lib/types';
+import type { RobotState, RobotMode, FirestoreRobotState } from '@/lib/types';
 import {
   Header,
   TelemetryGrid,
@@ -46,16 +46,57 @@ export default function DashboardPage() {
   }, [isUserLoading, user, auth]);
 
   const robotDocRef = useMemoFirebase(
-    () => (firestore && user ? doc(firestore, 'robo', 'main') : null),
+    () => (firestore && user ? doc(firestore, 'robot', 'main') : null),
     [firestore, user]
   );
   
-  const { data: robotState, isLoading: isRobotStateLoading } = useDoc<RobotState>(robotDocRef);
+  const { data: rawRobotState, isLoading: isRobotStateLoading } = useDoc<FirestoreRobotState>(robotDocRef);
+
+  // Transformation Layer: Convert raw Firestore data to the ideal UI data structure.
+  const displayState: RobotState = useMemo(() => {
+    const defaultState: RobotState = {
+      sensor_data: { temperature: 0, humidity: 0, gas_alert: false, obstacle_distance: 0 },
+      vision_ai: { alert_image_url: '', fire_detected: false, person_detected: false },
+      control: { robot_mode: 'stop' },
+    };
+
+    if (!rawRobotState) {
+      return defaultState;
+    }
+
+    // Convert flat, string-based data into the nested structure the UI expects.
+    const command = rawRobotState.command || 'STOP';
+    let robotMode: RobotMode = 'stop';
+    if (command === 'AUTO') robotMode = 'patrol';
+    else if (command === 'FOLLOW') robotMode = 'follow';
+
+    return {
+      sensor_data: {
+        temperature: parseFloat(rawRobotState.temp || '0'),
+        humidity: parseFloat(rawRobotState.humidity || '0'),
+        gas_alert: rawRobotState.smoke === '1' || rawRobotState.smoke === 'true',
+        obstacle_distance: parseFloat(rawRobotState.diameter || '0'),
+      },
+      vision_ai: {
+        alert_image_url: rawRobotState.alert_image_url || '',
+        fire_detected: rawRobotState.fire_detected || false,
+        person_detected: rawRobotState.person_detected || false,
+      },
+      control: {
+        robot_mode: robotMode,
+      },
+    };
+  }, [rawRobotState]);
+
 
   const handleModeChange = (mode: RobotMode) => {
     if (robotDocRef) {
-      // Using dot notation to update a nested field
-      updateDocumentNonBlocking(robotDocRef, { 'control.robot_mode': mode });
+      let command: 'AUTO' | 'FOLLOW' | 'STOP' = 'STOP';
+      if (mode === 'patrol') command = 'AUTO';
+      if (mode === 'follow') command = 'FOLLOW';
+      
+      // Update the flat 'command' field in Firestore.
+      updateDocumentNonBlocking(robotDocRef, { 'command': command });
     }
   };
 
@@ -63,23 +104,8 @@ export default function DashboardPage() {
     return <FullPageSkeleton />;
   }
 
-  const systemStatus = robotState ? 'Online' : 'Offline';
+  const systemStatus = rawRobotState ? 'Online' : 'Offline';
   const isOnline = systemStatus === 'Online';
-  
-  // Define a complete default state to prevent rendering errors.
-  const defaultState: RobotState = {
-    sensor_data: { temperature: 0, humidity: 0, gas_alert: false, obstacle_distance: 0 },
-    vision_ai: { alert_image_url: '', fire_detected: false, person_detected: false },
-    control: { robot_mode: 'stop' },
-  };
-
-  // Merge the live state with the default state to handle partial data.
-  // This ensures all properties are available for rendering.
-  const displayState: RobotState = robotState ? {
-    sensor_data: { ...defaultState.sensor_data, ...robotState.sensor_data },
-    vision_ai: { ...defaultState.vision_ai, ...robotState.vision_ai },
-    control: { ...defaultState.control, ...robotState.control },
-  } : defaultState;
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">

@@ -5,81 +5,45 @@
       "type": "object",
       "description": "Represents the complete state of the autonomous robot, including sensor data, AI vision analysis, and control commands.",
       "properties": {
-        "sensor_data": {
-          "type": "object",
-          "description": "Real-time sensor data from the robot's ESP32.",
-          "properties": {
-            "temperature": {
-              "type": "number",
-              "description": "Ambient temperature in Celsius."
-            },
-            "humidity": {
-              "type": "number",
-              "description": "Relative humidity as a percentage."
-            },
-            "gas_alert": {
-              "type": "boolean",
-              "description": "Indicates if a gas or smoke hazard is detected."
-            },
-            "obstacle_distance": {
-              "type": "number",
-              "description": "Distance to the nearest obstacle in centimeters."
-            }
-          },
-          "required": [
-            "temperature",
-            "humidity",
-            "gas_alert",
-            "obstacle_distance"
-          ]
+        "temp": {
+          "type": "string",
+          "description": "Ambient temperature in Celsius, as a string."
         },
-        "vision_ai": {
-          "type": "object",
-          "description": "Data from the robot's Raspberry Pi vision system.",
-          "properties": {
-            "fire_detected": {
-              "type": "boolean",
-              "description": "Indicates if fire is detected."
-            },
-            "person_detected": {
-              "type": "boolean",
-              "description": "Indicates if a person is detected."
-            },
-            "alert_image_url": {
-              "type": "string",
-              "format": "uri",
-              "description": "URL to an image captured during an alert."
-            }
-          },
-          "required": [
-            "fire_detected",
-            "person_detected"
-          ]
+        "humidity": {
+          "type": "string",
+          "description": "Relative humidity as a percentage, as a string."
         },
-        "control": {
-          "type": "object",
-          "description": "Manages the operational mode of the robot, controlled by the dashboard.",
-          "properties": {
-            "robot_mode": {
-              "type": "string",
-              "description": "The current operational mode of the robot.",
-              "enum": [
-                "patrol",
-                "follow",
-                "stop"
-              ]
-            }
-          },
-          "required": [
-            "robot_mode"
+        "smoke": {
+          "type": "string",
+          "description": "Indicates if a gas or smoke hazard is detected, as a string ('0' or '1')."
+        },
+        "diameter": {
+          "type": "string",
+          "description": "Distance to the nearest obstacle in centimeters, as a string."
+        },
+        "fire_detected": {
+          "type": "boolean",
+          "description": "Indicates if fire is detected."
+        },
+        "person_detected": {
+          "type": "boolean",
+          "description": "Indicates if a person is detected."
+        },
+        "alert_image_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to an image captured during an alert."
+        },
+        "command": {
+          "type": "string",
+          "description": "The current operational mode of the robot.",
+          "enum": [
+            "AUTO",
+            "FOLLOW",
+            "STOP"
           ]
         }
-      },
-      "required": [
-        "sensor_data",
-        "vision_ai",
-        "control"
-      ]
+      }
     }
   },
   "auth": {
@@ -89,11 +53,11 @@
     ]
   },
   "firestore": {
-    "/robo/main": {
+    "/robot/main": {
       "schema": {
         "$ref": "#/backend/entities/RobotState"
       },
-      "description": "A single document ('main') holding the complete real-time state of the autonomous robot. This document is written to by the robot's ESP32 and Raspberry Pi for telemetry and vision data, and by the dashboard for control commands."
+      "description": "A single document ('main') holding the complete real-time state of the autonomous robot. This document is written to by the robot's hardware and the dashboard."
     }
   }
 }

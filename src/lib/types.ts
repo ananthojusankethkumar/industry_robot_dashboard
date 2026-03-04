@@ -1,3 +1,5 @@
+// This represents the "ideal" data structure for the UI components.
+// It uses proper data types (number, boolean).
 export interface SensorData {
   temperature: number;
   humidity: number;
@@ -21,4 +23,22 @@ export interface RobotState {
   sensor_data: SensorData;
   vision_ai: VisionAI;
   control: ControlState;
+}
+
+
+// This represents the actual data structure in Firestore.
+// It's flat and uses strings for some values.
+export interface FirestoreRobotState {
+  temp?: string;
+  humidity?: string;
+  smoke?: string;
+  diameter?: string;
+  command?: 'AUTO' | 'FOLLOW' | 'STOP';
+  alertReason?: string;
+  isLatched?: string;
+  
+  // Vision fields might not always be present
+  fire_detected?: boolean;
+  person_detected?: boolean;
+  alert_image_url?: string;
 }
